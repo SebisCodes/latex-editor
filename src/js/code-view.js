@@ -8,12 +8,13 @@
  * cursor is framed while the code has the focus.
  */
 
-import { escapeHtml } from './latex.js?v=18';
+import { escapeHtml } from './latex.js?v=19';
 import { highlight } from './latex-highlight.js?v=5';
 import { state, ui, areas, NARROW_SCREEN, LINE_HEIGHT, getProblems } from './state.js?v=2';
-import { updateHistoryButtons, addHistoryStep } from './history.js?v=10';
-import { startPreviewTimer, showCodeElement, RENDER_DELAY } from './preview.js?v=10';
-import { startSaveTimer } from './storage.js?v=10';
+import { updateHistoryButtons, addHistoryStep } from './history.js?v=11';
+import { startPreviewTimer, showCodeElement, RENDER_DELAY } from './preview.js?v=11';
+import { startSaveTimer } from './storage.js?v=11';
+import { buildMarksHtml } from './problem-marks.js?v=1';
 
 /** Code longer than this is shown without highlighting. */
 const MAX_HIGHLIGHT_LENGTH = 600000;
@@ -53,29 +54,13 @@ export function renderCode() {
 }
 
 /**
- * Draws a colored background behind each line with a problem.
+ * Draws the problem marks: a colored background behind each line with a problem and a wavy line
+ * under each problem's exact range.
  * @returns {void}
  */
 function renderProblemMarks() {
-    const code = state.code;
-    const ranges = [];
-    const seen = new Set();
-    for (const problem of getProblems()) {
-        const lineStart = code.lastIndexOf('\n', problem.pos - 1) + 1;
-        if (seen.has(lineStart)) continue;
-        seen.add(lineStart);
-        let lineEnd = code.indexOf('\n', lineStart);
-        if (lineEnd < 0) lineEnd = code.length;
-        ranges.push([lineStart, Math.max(lineEnd, lineStart + 1), problem.kind === 'error' ? 'err' : 'warn']);
-    }
-    ranges.sort((a, b) => a[0] - b[0]);
-    let html = '', last = 0;
-    for (const [start, end, className] of ranges) {
-        if (start < last) continue;
-        html += escapeHtml(code.slice(last, start)) + `<mark class="${className}">` + escapeHtml(code.slice(start, end) || ' ') + '</mark>';
-        last = end;
-    }
-    ui.marks.innerHTML = html + escapeHtml(code.slice(last)) + '\n';
+    const problems = getProblems().map(problem => ({ start: problem.pos, end: problem.end, kind: problem.kind }));
+    ui.marks.innerHTML = buildMarksHtml(state.code, problems);
 }
 
 /**

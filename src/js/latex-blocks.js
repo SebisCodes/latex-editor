@@ -4,11 +4,32 @@
  */
 
 import { escapeHtml } from './latex-units.js?v=3';
-import { createScanner, getPosition, splitTopLevel, getItemLength, getBibitemLength, parseKeyValues, formatRoman, formatAlph } from './latex-scan.js?v=3';
+import { createScanner, getPosition, getEndPosition, splitTopLevel, getItemLength, getBibitemLength, parseKeyValues, formatRoman, formatAlph } from './latex-scan.js?v=4';
 import { highlightListing } from './latex-listing.js?v=3';
+import { findTemplateTagAt } from './template-tags.js?v=2';
+
+/** The first character of a line that holds a command or a group, not text. */
+const COMMAND_LINE_START = /[\\{}[\]]/;
 
 /** The renderer methods of this part, mixed into Renderer (latex.js). */
 export const BLOCK_METHODS = {
+    /**
+     * Reports text in a list that stands before its first \item (an error, as LaTeX stops there)
+     * or a list with text but no \item at all (a note); the first line of that text is marked.
+     * @this {Renderer}
+     * @param {Scanner} scan - the scanner over the list's body.
+     * @param {TopLevelPart} head - the part of the body before the first \item.
+     * @param {string} kind - itemize, enumerate or description.
+     * @param {boolean} hasItems - true when the list has an \item.
+     * @returns {void}
+     */
+    addListTextProblem(scan, head, kind, hasItems) {
+        const text = findFirstTextLine(scan.s, head, hasItems, this.doc.templateSyntax);
+        if (!text) return;
+        const message = hasItems ? `Text before the first \\item of the ${kind} - start the list with \\item` : `The ${kind} has text but no \\item`;
+        this.doc.addProblem(getPosition(scan, text.a), message, hasItems ? 'error' : 'warning', null, getEndPosition(scan, text.b));
+    },
+
     /**
      * Renders a list (itemize, enumerate, description) with the markers of its depth or of its
      * label option.
@@ -24,8 +45,9 @@ export const BLOCK_METHODS = {
         const o = this.readOption(scan);
         const depth = (flow.ctx.listDepth || 0) + 1;
         const kv = parseKeyValues(o ? this.getRawText(scan, o) : '');
-        const items = splitTopLevel(scan.s, scan.i, scan.end, getItemLength).slice(1);
-        if (!items.length && /\S/.test(scan.s.slice(scan.i, scan.end).replace(/%.*$/gm, ''))) doc.addProblem(pos, `The ${kind} has text but no \\item`, 'warning');
+        const parts = splitTopLevel(scan.s, scan.i, scan.end, getItemLength);
+        const items = parts.slice(1);
+        this.addListTextProblem(scan, parts[0], kind, items.length > 0);
         const enumDepth = kind === 'enumerate' ? (flow.ctx.enumDepth || 0) + 1 : flow.ctx.enumDepth || 0;
         let start = kv.has('start') ? parseInt(kv.get('start'), 10) : 1;
         let label = kv.get('label');
@@ -301,3 +323,45 @@ export const BLOCK_METHODS = {
         flow.addBlock(`<div class="bib" data-p="${pos}">${head}<ol class="bib-list">${lis.join('')}</ol></div>`, pos, 'bib', { breakBefore: isBook, split: true });
     },
 };
+
+/**
+ * Returns the first line of text in a part of the code that is neither blank nor a comment,
+ * without its spaces around.
+ * @param {string} text - the text.
+ * @param {Range} part - the part of the text.
+ * @param {boolean} textOnly - true to pass over lines that start with a command, a brace or a
+ *   template placeholder and lines inside the braces of such a line (settings such as
+ *   \setlength, a section tag before the first \item).
+ * @param {?import('./template-tags.js').TemplateSyntax} syntax - the template syntax of the document, or null.
+ * @returns {?Range} the range of that line's text, or null when the part holds no such line.
+ */
+function findFirstTextLine(text, part, textOnly, syntax) {
+    const end = part.b;
+    let lineStart = part.a, depth = 0;
+    while (lineStart < end) {
+        let lineEnd = text.indexOf('\n', lineStart);
+        if (lineEnd < 0 || lineEnd > end) lineEnd = end;
+        const line = text.slice(lineStart, lineEnd).replace(/(^|[^\\])%.*$/, '$1');
+        const first = line.search(/\S/);
+        const isSetting = textOnly && (depth > 0 || COMMAND_LINE_START.test(line[first]) || findTemplateTagAt(text, lineStart + first, syntax));
+        if (first >= 0 && !isSetting) return { a: lineStart + first, b: lineStart + line.trimEnd().length };
+        depth = Math.max(0, depth + getBraceBalance(line));
+        lineStart = lineEnd + 1;
+    }
+    return null;
+}
+
+/**
+ * Returns how many more braces a line opens than it closes; escaped braces do not count.
+ * @param {string} line - the line, without its comment.
+ * @returns {number} the opened minus the closed braces.
+ */
+function getBraceBalance(line) {
+    let balance = 0;
+    for (let index = 0; index < line.length; index++) {
+        if (line[index] === '\\') index++;
+        else if (line[index] === '{') balance++;
+        else if (line[index] === '}') balance--;
+    }
+    return balance;
+}

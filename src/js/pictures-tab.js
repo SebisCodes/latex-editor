@@ -5,17 +5,17 @@
  * rename (the references follow), replace (same name), download and remove.
  */
 
-import { escapeHtml } from './latex.js?v=18';
+import { escapeHtml } from './latex.js?v=19';
 import { assets, getDataUrlBytes } from './assets.js?v=7';
 import { saveFile } from './util.js?v=3';
 import { openConfirmation } from './dialogs.js?v=5';
 import { state, ui, areas, NARROW_SCREEN } from './state.js?v=2';
-import { renderPreview } from './preview.js?v=10';
-import { showCodePosition } from './code-view.js?v=10';
-import { addSnippet } from './code-insert.js?v=10';
-import { addPackage } from './preamble-edit.js?v=10';
-import { showPane } from './layout.js?v=10';
-import { getNameStem, getPictureReferences, isReferenceTo, renamePicture, addPicture, addGraphic } from './picture-files.js?v=10';
+import { renderPreview } from './preview.js?v=11';
+import { showCodePosition } from './code-view.js?v=11';
+import { addSnippet } from './code-insert.js?v=11';
+import { addPackage } from './preamble-edit.js?v=11';
+import { showPane } from './layout.js?v=11';
+import { getNameStem, getPictureReferences, isReferenceTo, renamePicture, addPicture, addGraphic } from './picture-files.js?v=11';
 
 const KILOBYTE = 1024;
 const MEGABYTE = 1024 * 1024;

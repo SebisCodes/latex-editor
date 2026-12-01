@@ -54,6 +54,14 @@ export const createScanner = (text, start, end, reportedPosition = -1) => ({ s: 
 export const getPosition = (scan, index) => (scan.v >= 0 ? scan.v : index);
 
 /**
+ * Returns the end of a problem's range in the code for an index of a scanner's text.
+ * @param {Scanner} scan - the scanner.
+ * @param {number} index - the index in the scanner's text after the range.
+ * @returns {?number} the index for text of the code, null for text of a macro (its place has no range).
+ */
+export const getEndPosition = (scan, index) => (scan.v >= 0 ? null : index);
+
+/**
  * Returns the index of the "}" that matches the "{" at a position; escaped braces and
  * comments are skipped.
  * @param {string} text - the text.
@@ -116,21 +124,66 @@ export function findEnvironmentEnd(text, start, end, name) {
         if (character !== '\\') continue;
         if (text.startsWith(beginTag, k)) { depth++; k += beginTag.length - 1; continue; }
         if (text.startsWith(endTag, k)) { if (--depth === 0) return { at: k, after: k + endTag.length }; k += endTag.length - 1; continue; }
-        if (text.startsWith('\\begin{', k)) {
-            const match = /^\\begin\{([^}]*)\}/.exec(text.slice(k, k + 60));
-            if (match && VERBATIM_ENVIRONMENTS.has(match[1]) && match[1] !== name) {
-                const verbatimEnd = text.indexOf('\\end{' + match[1] + '}', k);
-                if (verbatimEnd > 0) { k = verbatimEnd + match[1].length + 5; continue; }
-            }
-        }
-        if (text.startsWith('\\verb', k) && !LETTER.test(text[k + 5] || '')) {
-            const delimiter = text[k + 5] === '*' ? text[k + 6] : text[k + 5];
-            const verbEnd = text.indexOf(delimiter, k + 6 + (text[k + 5] === '*' ? 1 : 0));
-            if (verbEnd > 0) { k = verbEnd; continue; }
-        }
+        const verbatimEnd = findVerbatimEnd(text, k, name);
+        if (verbatimEnd > 0) { k = verbatimEnd; continue; }
         k++;
     }
     return null;
+}
+
+/**
+ * Returns where verbatim text that starts at a backslash ends: a verbatim environment (other than
+ * the one being closed) or \verb with its delimiter. Its text closes and opens nothing.
+ * @param {string} text - the text.
+ * @param {number} index - the index of the backslash.
+ * @param {string} [name=''] - the environment being closed, whose own \end is no verbatim text.
+ * @returns {number} the index of the verbatim text's last character, -1 when none starts there.
+ */
+function findVerbatimEnd(text, index, name = '') {
+    if (text.startsWith('\\begin{', index)) {
+        const match = /^\\begin\{([^}]*)\}/.exec(text.slice(index, index + 60));
+        if (match && VERBATIM_ENVIRONMENTS.has(match[1]) && match[1] !== name) {
+            const verbatimEnd = text.indexOf('\\end{' + match[1] + '}', index);
+            return verbatimEnd > 0 ? verbatimEnd + match[1].length + 5 : -1;
+        }
+    }
+    if (text.startsWith('\\verb', index) && !LETTER.test(text[index + 5] || '')) {
+        const delimiter = text[index + 5] === '*' ? text[index + 6] : text[index + 5];
+        const verbEnd = text.indexOf(delimiter, index + 6 + (text[index + 5] === '*' ? 1 : 0));
+        return verbEnd > 0 ? verbEnd : -1;
+    }
+    return -1;
+}
+
+/** An \begin or \end with its environment's name. */
+const ENVIRONMENT_TAG = /^\\(begin|end)\s*\{([^}]*)\}/;
+
+/**
+ * Returns the name of the first \end in text[start..end] that closes no environment begun
+ * inside that part (comments and verbatim text skipped), or of the \end that ends the part.
+ * @param {string} text - the text.
+ * @param {number} start - where the part starts.
+ * @param {number} end - where it ends.
+ * @returns {?string} the environment's name, or null when every \end closes one begun there
+ *   and the part ends without one.
+ */
+export function findForeignEnd(text, start, end) {
+    let depth = 0;
+    for (let k = start; k < end; k++) {
+        const character = text[k];
+        if (character === '%') { const lineEnd = text.indexOf('\n', k); if (lineEnd < 0) break; k = lineEnd; continue; }
+        if (character !== '\\') continue;
+        const verbatimEnd = findVerbatimEnd(text, k);
+        if (verbatimEnd > 0) { k = verbatimEnd; continue; }
+        const match = ENVIRONMENT_TAG.exec(text.slice(k, k + 80));
+        if (!match) { k++; continue; }
+        if (match[1] === 'begin') depth++;
+        else if (depth === 0) return match[2].trim();
+        else depth--;
+        k += match[0].length - 1;
+    }
+    const closing = ENVIRONMENT_TAG.exec(text.slice(end, end + 80));
+    return closing && closing[1] === 'end' ? closing[2].trim() : null;
 }
 
 /**

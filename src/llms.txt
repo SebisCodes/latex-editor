@@ -13,7 +13,7 @@
 - Standard classes (article, report, book), sections, lists, tabular/tabularx (l c r p{} X, |, @{}, \hline, booktabs, \multicolumn), figure/table with \caption, \label/\ref/\pageref, footnotes, table of contents, thebibliography/\cite, theorems, \newcommand/\newenvironment.
 - Math: inline and displayed, equation/align/gather with numbers, matrices (amsmath via KaTeX).
 - xcolor (\definecolor, \textcolor, \colorbox, \fcolorbox, \pagecolor), geometry (paper, margins, paperwidth/paperheight), graphicx (width, height, keepaspectratio, scale, angle), hyperref, minipage, multicols, lstlisting/verbatim/minted, algorithm2e, algorithmic, \fontsize, \vspace/\vfill/\hfill, \rule, babel ngerman.
-- Problems (missing braces, unknown commands, undefined references) listed with their line.
+- Problems (missing braces, unclosed environments and math, unknown commands, undefined references) listed with their line and column; a wavy line marks the exact place in the code.
 - Document settings that edit the preamble: class, font size, paper (also square and story formats), margins, font, line spacing, language, title.
 - Pictures stored with the document, used by \includegraphics{name}.
 - Templates: article, letter, exercise sheet, social media post.

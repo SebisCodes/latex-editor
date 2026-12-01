@@ -9,7 +9,7 @@
 
 import { hasTemplatePlaceholder, buildTemplatePicture } from './template-tags.js?v=2';
 import { POINT_PX, MILLIMETER_PX, DEFAULT_TEXT_WIDTH_PT, PAPERS, SIZE_NAMES, SIZE_POINTS, TEXT_WIDTH_PT, getCssLength, getColorValue } from './latex-units.js?v=3';
-import { parseKeyValues } from './latex-scan.js?v=3';
+import { parseKeyValues } from './latex-scan.js?v=4';
 
 /** At most this many problems are kept per pass. */
 const PROBLEM_LIMIT = 200;
@@ -43,6 +43,7 @@ const KOMA_BOTTOM_FACTOR = 0.7;
  * A problem found while reading, with its place in the code.
  * @typedef {object} Problem
  * @property {number} pos - the offset in the code.
+ * @property {number} [end] - the offset after the problem's last character, when it is known.
  * @property {string} msg - the message for the user.
  * @property {string} kind - "error" or "warning".
  */
@@ -168,11 +169,14 @@ export class TexDocument {
      * @param {string} message - the message for the user.
      * @param {string} [kind='warning'] - "error" or "warning".
      * @param {?string} [onceKey=null] - when set, a problem with the same key is reported once only.
+     * @param {?number} [end=null] - the offset after the problem's last character, when it is known;
+     *   without it the code view marks the token at the position.
      * @returns {void}
      */
-    addProblem(position, message, kind = 'warning', onceKey = null) {
+    addProblem(position, message, kind = 'warning', onceKey = null, end = null) {
         if (onceKey) { if (this.reported.has(onceKey)) return; this.reported.add(onceKey); }
-        if (this.problems.length < PROBLEM_LIMIT) this.problems.push({ pos: position, msg: message, kind });
+        if (this.problems.length >= PROBLEM_LIMIT) return;
+        this.problems.push(Number.isFinite(end) && end > position ? { pos: position, end, msg: message, kind } : { pos: position, msg: message, kind });
     }
 
     /**

@@ -241,7 +241,7 @@ print('-- math')
 check_that(get_errors(math) == [], f'math with tags renders with 0 errors (got {get_errors(math)})')
 check_that('\\text{\\{\\{net\\_amount\\}\\}}' in math['mathEscaped'] and 'boxed' not in math['mathEscaped'],
            'in math every tag is its text, no boxed name')
-check_that(any(message.startswith('Math:') for message in get_errors(math_off)), 'option off: the same math is a KaTeX error')
+check_that(any('in the math' in message or message.startswith('Math:') for message in get_errors(math_off)), 'option off: the same math is a KaTeX error')
 
 print('-- examples')
 example = letter_example['example']

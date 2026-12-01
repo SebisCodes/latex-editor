@@ -4,11 +4,11 @@
  * it needs to the preamble; a symbol outside math goes into $…$.
  */
 
-import { escapeHtml } from './latex.js?v=18';
+import { escapeHtml } from './latex.js?v=19';
 import { state, ui, getElement, getElements } from './state.js?v=2';
-import { addSnippet, addCommandAroundSelection } from './code-insert.js?v=10';
-import { addPackage, addPreambleLine } from './preamble-edit.js?v=10';
-import { renderPicturesTab } from './pictures-tab.js?v=10';
+import { addSnippet, addCommandAroundSelection } from './code-insert.js?v=11';
+import { addPackage, addPreambleLine } from './preamble-edit.js?v=11';
+import { renderPicturesTab } from './pictures-tab.js?v=11';
 
 /** The snippets by key: [text, block]. "|" marks the cursor, "§" the selected text. */
 const SNIPPETS = {

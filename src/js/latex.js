@@ -24,20 +24,20 @@
 
 import { escapeHtml, PAPERS, SIZE_NAMES, getCssLength } from './latex-units.js?v=3';
 import { SYMBOLS, ACCENTS, SPACES, ESCAPED, FONT_COMMANDS, FONT_DECLARATIONS, SECTION_LEVELS, SECTION_ORDER, MATH_ENVIRONMENTS } from './latex-names.js?v=3';
-import { LETTER, createScanner, getPosition, findClosingBrace, findClosingBracket, findEnvironmentEnd, formatRoman } from './latex-scan.js?v=3';
-import { Flow } from './latex-flow.js?v=3';
-import { TexDocument } from './latex-document.js?v=5';
+import { LETTER, createScanner, getPosition, getEndPosition, findClosingBrace, findClosingBracket, findEnvironmentEnd, findForeignEnd, formatRoman } from './latex-scan.js?v=4';
+import { Flow } from './latex-flow.js?v=4';
+import { TexDocument } from './latex-document.js?v=6';
 import { SKIPPED_COMMANDS } from './latex-skipped-commands.js?v=2';
-import { MATH_METHODS } from './latex-math.js?v=6';
-import { TABLE_METHODS } from './latex-tables.js?v=6';
-import { BLOCK_METHODS } from './latex-blocks.js?v=4';
-import { ALGORITHM_METHODS } from './latex-algorithms.js?v=3';
-import { ENVIRONMENTS, ENVIRONMENT_METHODS } from './latex-environments.js?v=4';
-import { TEXT_COMMANDS } from './latex-commands.js?v=4';
-import { BOX_COMMANDS } from './latex-box-commands.js?v=4';
-import { PAGE_COMMANDS, PAGE_METHODS } from './latex-page-commands.js?v=4';
+import { MATH_METHODS } from './latex-math.js?v=7';
+import { TABLE_METHODS } from './latex-tables.js?v=7';
+import { BLOCK_METHODS } from './latex-blocks.js?v=5';
+import { ALGORITHM_METHODS } from './latex-algorithms.js?v=4';
+import { ENVIRONMENTS, ENVIRONMENT_METHODS } from './latex-environments.js?v=5';
+import { TEXT_COMMANDS } from './latex-commands.js?v=5';
+import { BOX_COMMANDS } from './latex-box-commands.js?v=5';
+import { PAGE_COMMANDS, PAGE_METHODS } from './latex-page-commands.js?v=5';
 import { DEFINITION_COMMANDS, DEFINITION_METHODS } from './latex-definitions.js?v=2';
-import { PREAMBLE_METHODS } from './latex-preamble.js?v=4';
+import { PREAMBLE_METHODS } from './latex-preamble.js?v=5';
 import { getTemplateSyntax, findTemplateTagAt, checkTemplateSections, hasTemplatePlaceholder } from './template-tags.js?v=2';
 
 export { escapeHtml, PAPERS };
@@ -63,6 +63,9 @@ export { escapeHtml, PAPERS };
  * @property {Problem[]} problems - the problems, sorted by position.
  * @property {object[]} captions - the captions of floats.
  */
+
+/** What may stand between a command and an argument it lacks: its other arguments, spaces and comments. */
+const COMMAND_ARGUMENTS = /^(?:\s|%[^\n]*|\{[^{}]*\}|\[[^\]]*\])*$/;
 
 /** All commands of the tables, by LaTeX name. */
 const COMMANDS = { ...TEXT_COMMANDS, ...BOX_COMMANDS, ...PAGE_COMMANDS, ...SKIPPED_COMMANDS, ...DEFINITION_COMMANDS };
@@ -117,8 +120,20 @@ class Renderer {
         const flow = new Flow(this.doc, mode, context);
         flow.stack.push(scan);
         this.renderStack(flow);
+        this.addOpenGroupProblems(flow);
         flow.closeAll();
         return flow.getResult();
+    }
+
+    /**
+     * Reports each { of the code whose group is still open at the end of a range.
+     * @param {Flow} flow - the flow at the end of its range.
+     * @returns {void}
+     */
+    addOpenGroupProblems(flow) {
+        for (const group of flow.groups) {
+            if (Number.isFinite(group.pos)) this.doc.addProblem(group.pos, 'This { is never closed - a } is missing', 'error');
+        }
     }
 
     /**
@@ -208,7 +223,7 @@ class Renderer {
             }
             const templateTag = findTemplateTagAt(s, i, doc.templateSyntax);
             if (templateTag && templateTag.end <= scan.end) { this.renderTemplateTag(flow, scan, templateTag); continue; }
-            if (c === '{') { scan.i++; flow.openGroup(); continue; }
+            if (c === '{') { scan.i++; flow.openGroup(getPosition(scan, i)); continue; }
             if (c === '}') {
                 scan.i++;
                 if (!flow.closeGroup()) doc.addProblem(getPosition(scan, i), 'Extra } - there is no { that it closes', 'error');
@@ -221,10 +236,10 @@ class Renderer {
                 doc.addProblem(getPosition(scan, i), 'Misplaced & - it only separates the columns of a table (tabular) or an align', 'error');
                 continue;
             }
-            if (c === '#') { scan.i++; doc.addProblem(getPosition(scan, i), 'A lone # - write \\# for the character #', 'error'); flow.addHtml('#', getPosition(scan, i)); continue; }
+            if (c === '#') { scan.i++; doc.addProblem(getPosition(scan, i), 'A lone # - write \\# for the character #', 'error', null, getEndPosition(scan, i + 1)); flow.addHtml('#', getPosition(scan, i)); continue; }
             if (c === '^' || c === '_') {
                 scan.i++;
-                doc.addProblem(getPosition(scan, i), `${c} only works in math - write $x${c}2$, or \\${c === '_' ? '_' : 'textasciicircum'} for the character`, 'error');
+                doc.addProblem(getPosition(scan, i), `${c} only works in math - write $x${c}2$, or \\${c === '_' ? '_' : 'textasciicircum'} for the character`, 'error', null, getEndPosition(scan, i + 1));
                 continue;
             }
             if (c === '\\') { this.renderCommand(flow, scan); continue; }
@@ -301,7 +316,7 @@ class Renderer {
     readArgument(scan, name = '') {
         this.moveOverSpace(scan);
         const s = scan.s;
-        if (scan.i >= scan.end) { this.doc.addProblem(getPosition(scan, scan.i), `\\${name} needs an argument in { }`, 'error'); return null; }
+        if (scan.i >= scan.end) { this.addMissingArgumentProblem(scan, name); return null; }
         if (s[scan.i] === '{') {
             const j = findClosingBrace(s, scan.i, scan.end);
             if (j < 0) {
@@ -314,7 +329,7 @@ class Renderer {
             scan.i = j + 1;
             return r;
         }
-        if (s[scan.i] === '}') { this.doc.addProblem(getPosition(scan, scan.i), `\\${name} needs an argument in { }`, 'error'); return null; }
+        if (s[scan.i] === '}') { this.addMissingArgumentProblem(scan, name); return null; }
         if (s[scan.i] === '\\') {
             let k = scan.i + 1;
             if (LETTER.test(s[k] || '')) while (k < scan.end && LETTER.test(s[k])) k++; else k++;
@@ -325,6 +340,23 @@ class Renderer {
         const r = { a: scan.i, b: scan.i + 1 };
         scan.i++;
         return r;
+    }
+
+    /**
+     * Reports a command whose mandatory argument is missing, at the command itself when only its
+     * earlier arguments, spaces and comments stand between it and the reading position, else at
+     * that position.
+     * @param {Scanner} scan - the scanner, where the argument should start.
+     * @param {string} name - the command name.
+     * @returns {void}
+     */
+    addMissingArgumentProblem(scan, name) {
+        const command = '\\' + name;
+        const commandStart = scan.s.lastIndexOf(command, scan.i);
+        const isCommandBefore = commandStart >= 0 && COMMAND_ARGUMENTS.test(scan.s.slice(commandStart + command.length, scan.i));
+        const start = isCommandBefore ? commandStart : scan.i;
+        const end = isCommandBefore ? getEndPosition(scan, commandStart + command.length) : null;
+        this.doc.addProblem(getPosition(scan, start), `\\${name} needs an argument in { }`, 'error', null, end);
     }
 
     /**
@@ -449,19 +481,19 @@ class Renderer {
         if (name in SPACES) { flow.addHtml(SPACES[name], pos); return; }
         if (name === '(') {
             const e = scan.s.indexOf('\\)', scan.i);
-            if (e < 0 || e > scan.end) { doc.addProblem(pos, '\\( is never closed with \\)', 'error'); scan.i = scan.end; return; }
+            if (e < 0 || e > scan.end) { doc.addProblem(pos, '\\( is never closed with \\)', 'error', null, getEndPosition(scan, scan.i)); scan.i = scan.end; return; }
             flow.addHtml(this.renderMath(scan.s.slice(scan.i, e), false, pos), pos);
             scan.i = e + 2;
             return;
         }
         if (name === '[') {
             const e = scan.s.indexOf('\\]', scan.i);
-            if (e < 0 || e > scan.end) { doc.addProblem(pos, '\\[ is never closed with \\]', 'error'); scan.i = scan.end; return; }
+            if (e < 0 || e > scan.end) { doc.addProblem(pos, '\\[ is never closed with \\]', 'error', null, getEndPosition(scan, scan.i)); scan.i = scan.end; return; }
             this.renderDisplayMath(flow, scan.s.slice(scan.i, e), pos, false);
             scan.i = e + 2;
             return;
         }
-        if (name === ')' || name === ']') { doc.addProblem(pos, `\\${name} without the opening \\${name === ')' ? '(' : '['}`, 'error'); return; }
+        if (name === ')' || name === ']') { doc.addProblem(pos, `\\${name} without the opening \\${name === ')' ? '(' : '['}`, 'error', null, getEndPosition(scan, scan.i)); return; }
         if (name === '-') return;
         if (name === '|') { flow.addHtml('‖', pos); return; }
         if (name === '\n' || name === ' ' || name === '\t') { flow.addHtml(' ', pos); return; }
@@ -659,7 +691,7 @@ class Renderer {
         const e = findEnvironmentEnd(scan.s, bodyStart, scan.end, name);
         let body;
         if (!e) {
-            doc.addProblem(pos, `\\begin{${name}} is never closed - add \\end{${name}}`, 'error');
+            doc.addProblem(pos, this.getUnclosedEnvironmentMessage(scan, bodyStart, name), 'error', null, getEndPosition(scan, bodyStart));
             body = { a: bodyStart, b: scan.end };
             scan.i = scan.end;
         } else {
@@ -667,6 +699,20 @@ class Renderer {
             scan.i = e.after;
         }
         this.renderEnvironment(flow, scan, name, body, pos);
+    }
+
+    /**
+     * Returns the message for an environment that is never closed: when an \end of an
+     * environment opened before it comes first, the message names that \end.
+     * @param {Scanner} scan - the scanner the environment stands in.
+     * @param {number} bodyStart - where the environment's content starts.
+     * @param {string} name - the environment's name.
+     * @returns {string} the message.
+     */
+    getUnclosedEnvironmentMessage(scan, bodyStart, name) {
+        const foreignEnd = findForeignEnd(scan.s, bodyStart, scan.end);
+        if (!foreignEnd) return `\\begin{${name}} is never closed - add \\end{${name}}`;
+        return `\\begin{${name}} is never closed - add \\end{${name}} before \\end{${foreignEnd}}`;
     }
 
     /**
@@ -715,7 +761,8 @@ class Renderer {
         if (doc.theorems.has(name)) { this.renderTheorem(flow, sub, name, pos); return; }
         const handler = ENVIRONMENTS[name] || ENVIRONMENTS[name.replace(/\*$/, '')];
         if (handler) { handler.call(this, flow, sub, pos, name); return; }
-        doc.addProblem(pos, `Unknown environment ${name} - its content is shown as normal text`, 'warning', 'env:' + name);
+        const headEnd = scan.v < 0 && body.a > pos ? body.a : null;
+        doc.addProblem(pos, `Unknown environment ${name} - its content is shown as normal text`, 'warning', 'env:' + name, headEnd);
         flow.closeParagraph();
         for (const b of this.renderBlocks(sub, { a: sub.i, b: sub.end })) flow.addFlowBlock(b);
     }

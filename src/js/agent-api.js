@@ -7,11 +7,11 @@
 
 import { store } from './files.js?v=12';
 import { state, ui, areas } from './state.js?v=2';
-import { setCode } from './history.js?v=10';
-import { getLineIndex, getLineStartPlace, showCodePosition } from './code-view.js?v=10';
-import { showCodeElement } from './preview.js?v=10';
-import { openDocument, openNewDocument, createBlankDocument } from './documents.js?v=10';
-import { getCodeResult } from './preview-views.js?v=3';
+import { setCode } from './history.js?v=11';
+import { getLineIndex, getLineStartPlace, showCodePosition } from './code-view.js?v=11';
+import { showCodeElement } from './preview.js?v=11';
+import { openDocument, openNewDocument, createBlankDocument } from './documents.js?v=11';
+import { getCodeResult } from './preview-views.js?v=4';
 
 const AI_DOCUMENT_NAME = 'AI document';
 const END_DOCUMENT = '\\end{document}';

@@ -7,10 +7,10 @@
 
 import { assets } from './assets.js?v=7';
 import { state, ui, areas, getElement, showToast } from './state.js?v=2';
-import { renderCode } from './code-view.js?v=10';
-import { renderPreview } from './preview.js?v=10';
-import { saveState } from './storage.js?v=10';
-import { renderPicturesTab } from './pictures-tab.js?v=10';
+import { renderCode } from './code-view.js?v=11';
+import { renderPreview } from './preview.js?v=11';
+import { saveState } from './storage.js?v=11';
+import { renderPicturesTab } from './pictures-tab.js?v=11';
 
 /** The most undo steps kept per document. */
 const MAX_HISTORY = 300;

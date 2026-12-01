@@ -11,8 +11,8 @@
 
 import { MILLIMETER_PX, PAPERS, ONE_HALF_SPACING, DOUBLE_SPACING } from './latex-units.js?v=3';
 import { KNOWN_PACKAGES, NOT_SHOWN_PACKAGES } from './latex-names.js?v=3';
-import { findEnvironmentEnd } from './latex-scan.js?v=3';
-import { Flow } from './latex-flow.js?v=3';
+import { findEnvironmentEnd } from './latex-scan.js?v=4';
+import { Flow } from './latex-flow.js?v=4';
 
 /** The classes the preview knows (others are shown like article and reported). */
 const KNOWN_CLASSES = /^(article|report|book|letter|scrartcl|scrreprt|scrbook|scrlttr2|memoir|amsart|minimal|standalone|beamer|extarticle|extreport|moderncv|IEEEtran|llncs|revtex4|revtex4-1|revtex4-2|kdiartcl|exam|paper|proc)$/;

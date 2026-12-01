@@ -168,9 +168,10 @@ export class Flow {
 
     /**
      * Opens a group ({ or the start of an environment).
+     * @param {?number} [position=null] - the offset of the { in the code; null for an environment.
      * @returns {void}
      */
-    openGroup() { this.groups.push({ n: this.decls.length, align: this.align }); }
+    openGroup(position = null) { this.groups.push({ n: this.decls.length, align: this.align, pos: position }); }
 
     /**
      * Closes the innermost group: its declarations end and the alignment returns.

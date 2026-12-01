@@ -7,7 +7,7 @@
  */
 
 import { escapeHtml, getCssLength, ONE_HALF_SPACING, DOUBLE_SPACING } from './latex-units.js?v=3';
-import { parseKeyValues, formatRoman, formatAlph } from './latex-scan.js?v=3';
+import { parseKeyValues, formatRoman, formatAlph } from './latex-scan.js?v=4';
 
 /** The siunitx unit and prefix commands and their symbols. */
 const SI_UNIT_SYMBOLS = { metre: 'm', meter: 'm', second: 's', kilogram: 'kg', gram: 'g', ampere: 'A', kelvin: 'K', mole: 'mol', candela: 'cd',

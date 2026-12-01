@@ -12,8 +12,9 @@ your documents stay there unless you send them somewhere yourself.
 ## What it can do
 
 - Code with highlighting: commands, environments, math and comments in their own colors,
-  line numbers, automatic `\end{…}`, and a list of problems (missing braces, unknown
-  commands, undefined references) with their line.
+  line numbers, automatic `\end{…}`, and a list of problems (missing braces, unclosed
+  environments and math, unknown commands, undefined references) with their line and column;
+  a wavy line marks the exact place in the code and a click on a problem selects it.
 - Pages as they will print: A4, Letter or your own paper size, the margins of the standard
   classes (article, report, book) or of `geometry`, page numbers, footnotes at the bottom of
   the page.

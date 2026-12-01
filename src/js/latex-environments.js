@@ -9,7 +9,7 @@
 
 import { escapeHtml, getColorValue } from './latex-units.js?v=3';
 import { VERBATIM_ENVIRONMENTS } from './latex-names.js?v=3';
-import { createScanner, parseKeyValues } from './latex-scan.js?v=3';
+import { createScanner, parseKeyValues } from './latex-scan.js?v=4';
 
 /** @type {Object<string, CommandHandler>} */
 export const ENVIRONMENTS = {

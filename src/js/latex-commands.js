@@ -8,7 +8,7 @@
  */
 
 import { escapeHtml, getModelColor } from './latex-units.js?v=3';
-import { getFootnoteSymbol } from './latex-scan.js?v=3';
+import { getFootnoteSymbol, getEndPosition } from './latex-scan.js?v=4';
 
 /** @type {Object<string, CommandHandler>} */
 export const TEXT_COMMANDS = {
@@ -30,7 +30,7 @@ export const TEXT_COMMANDS = {
     end(flow, scan, pos) {
         const r = this.readArgument(scan, 'end');
         const n = this.getRawText(scan, r);
-        if (n !== 'document') this.doc.addProblem(pos, `\\end{${n}} without a matching \\begin{${n}}`, 'error');
+        if (n !== 'document') this.doc.addProblem(pos, `\\end{${n}} without a matching \\begin{${n}}`, 'error', null, getEndPosition(scan, scan.i));
         else scan.i = scan.end;
     },
     /**

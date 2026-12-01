@@ -4,8 +4,9 @@
  */
 
 import { escapeHtml } from './latex-units.js?v=3';
-import { getPosition, splitTopLevel } from './latex-scan.js?v=3';
+import { getPosition, getEndPosition, splitTopLevel } from './latex-scan.js?v=4';
 import { escapeTemplateTagsAsKatexText } from './template-tags.js?v=2';
+import { buildMathProblem } from './latex-math-problems.js?v=1';
 
 /** The renderer methods of this part, mixed into Renderer (latex.js). */
 export const MATH_METHODS = {
@@ -40,9 +41,9 @@ export const MATH_METHODS = {
                 output: 'htmlAndMathml', globalGroup: false, fleqn: false, leqno: false,
             }).replace(/^<span class="katex/, `<span data-p="${pos}" class="katex`);
         } catch (e) {
-            const msg = String(e.message || e).replace(/^KaTeX parse error: /, '').replace(/ at position \d+:[\s\S]*$/, '');
-            doc.addProblem(pos, `Math: ${msg}`, 'error');
-            return `<code class="math-error" data-p="${pos}" title="${escapeHtml(msg)}">${escapeHtml(tex.trim())}</code>`;
+            const problem = buildMathProblem(e, tex, doc.src, pos);
+            doc.addProblem(problem.pos, problem.msg, 'error', null, problem.end);
+            return `<code class="math-error" data-p="${pos}" title="${escapeHtml(problem.msg)}">${escapeHtml(tex.trim())}</code>`;
         }
     },
 
@@ -57,13 +58,13 @@ export const MATH_METHODS = {
         const s = scan.s, i = scan.i, pos = getPosition(scan, i);
         if (s[i + 1] === '$') {
             const e = this.findMathEnd(s, i + 2, scan.end, '$$');
-            if (e < 0) { this.doc.addProblem(pos, '$$ is never closed - add the closing $$', 'error'); scan.i = scan.end; return; }
+            if (e < 0) { this.doc.addProblem(pos, '$$ is never closed - add the closing $$', 'error', null, getEndPosition(scan, i + 2)); scan.i = scan.end; return; }
             scan.i = e + 2;
             this.renderDisplayMath(flow, s.slice(i + 2, e), pos, false);
             return;
         }
         const e = this.findMathEnd(s, i + 1, scan.end, '$');
-        if (e < 0) { this.doc.addProblem(pos, '$ is never closed - every $ that starts math needs a $ that ends it', 'error'); scan.i = scan.end; return; }
+        if (e < 0) { this.doc.addProblem(pos, '$ is never closed - every $ that starts math needs a $ that ends it', 'error', null, getEndPosition(scan, i + 1)); scan.i = scan.end; return; }
         scan.i = e + 1;
         flow.addHtml(this.renderMath(s.slice(i + 1, e), false, pos), pos);
     },

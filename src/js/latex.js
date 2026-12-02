@@ -22,22 +22,22 @@
  * methods of the other topics live in their modules and are mixed into the class below.
  */
 
-import { escapeHtml, PAPERS, SIZE_NAMES, getCssLength } from './latex-units.js?v=3';
+import { escapeHtml, PAPERS, SIZE_NAMES, getCssLength } from './latex-units.js?v=4';
 import { SYMBOLS, ACCENTS, SPACES, ESCAPED, FONT_COMMANDS, FONT_DECLARATIONS, SECTION_LEVELS, SECTION_ORDER, MATH_ENVIRONMENTS } from './latex-names.js?v=3';
 import { LETTER, createScanner, getPosition, getEndPosition, findClosingBrace, findClosingBracket, findEnvironmentEnd, findForeignEnd, formatRoman } from './latex-scan.js?v=4';
 import { Flow } from './latex-flow.js?v=4';
-import { TexDocument } from './latex-document.js?v=6';
+import { TexDocument } from './latex-document.js?v=7';
 import { SKIPPED_COMMANDS } from './latex-skipped-commands.js?v=2';
-import { MATH_METHODS } from './latex-math.js?v=7';
-import { TABLE_METHODS } from './latex-tables.js?v=7';
-import { BLOCK_METHODS } from './latex-blocks.js?v=5';
+import { MATH_METHODS } from './latex-math.js?v=8';
+import { TABLE_METHODS } from './latex-tables.js?v=8';
+import { BLOCK_METHODS } from './latex-blocks.js?v=6';
 import { ALGORITHM_METHODS } from './latex-algorithms.js?v=4';
-import { ENVIRONMENTS, ENVIRONMENT_METHODS } from './latex-environments.js?v=5';
-import { TEXT_COMMANDS } from './latex-commands.js?v=5';
-import { BOX_COMMANDS } from './latex-box-commands.js?v=5';
-import { PAGE_COMMANDS, PAGE_METHODS } from './latex-page-commands.js?v=5';
+import { ENVIRONMENTS, ENVIRONMENT_METHODS } from './latex-environments.js?v=6';
+import { TEXT_COMMANDS } from './latex-commands.js?v=6';
+import { BOX_COMMANDS } from './latex-box-commands.js?v=6';
+import { PAGE_COMMANDS, PAGE_METHODS } from './latex-page-commands.js?v=6';
 import { DEFINITION_COMMANDS, DEFINITION_METHODS } from './latex-definitions.js?v=2';
-import { PREAMBLE_METHODS } from './latex-preamble.js?v=5';
+import { PREAMBLE_METHODS } from './latex-preamble.js?v=6';
 import { getTemplateSyntax, findTemplateTagAt, checkTemplateSections, hasTemplatePlaceholder } from './template-tags.js?v=2';
 
 export { escapeHtml, PAPERS };

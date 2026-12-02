@@ -12,7 +12,7 @@ Latin Modern fonts 2.004
   Source: https://www.gust.org.pl/projects/e-foundry/latin-modern
   Paths: src/fonts/lm*.woff2 (the OpenType fonts in WOFF2 format)
 
-KaTeX 0.16.22
+KaTeX 0.19.1
   Copyright: Khan Academy and other contributors
   License: MIT (src/vendor/katex/LICENSE)
   Source: https://katex.org (https://github.com/KaTeX/KaTeX)

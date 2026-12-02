@@ -12,17 +12,18 @@
  *      element at the cursor.
  */
 
-import { render, escapeHtml } from './latex.js?v=19';
-import { renderDocument, getExportResult } from './preview-views.js?v=4';
-import { renderTemplateControls } from './template-panel.js?v=7';
-import { renderPages } from './viewer.js?v=17';
+import { render, escapeHtml } from './latex.js?v=20';
+import { renderDocument, getExportResult } from './preview-views.js?v=5';
+import { renderTemplateControls } from './template-panel.js?v=8';
+import { renderPages } from './viewer.js?v=18';
 import { state, ui, getElements } from './state.js?v=2';
-import { renderCode } from './code-view.js?v=11';
-import { showZoom, updatePageLabel } from './zoom.js?v=11';
-import { renderProblems } from './problems.js?v=11';
-import { renderPicturesTab } from './pictures-tab.js?v=11';
-import { renderOutline } from './outline.js?v=11';
-import { renderSettingsPanel } from './settings-panel.js?v=11';
+import { renderCode } from './code-view.js?v=12';
+import { showZoom, updatePageLabel } from './zoom.js?v=12';
+import { renderProblems } from './problems.js?v=12';
+import { renderPicturesTab } from './pictures-tab.js?v=12';
+import { renderOutline } from './outline.js?v=12';
+import { renderSettingsPanel } from './settings-panel.js?v=12';
+import { isPictureSelected } from './picture-remove.js?v=2';
 
 /** How long the pages wait after typing before they are rendered, in milliseconds. */
 export const RENDER_DELAY = 280;
@@ -119,22 +120,31 @@ function showPages(pages) {
 
 /**
  * Frames the element of the pages at the code's cursor: the last one that starts at or before
- * it. Only while the code has the focus, unless always is set.
+ * it. Only while the code has the focus, unless always is set; while a picture is selected its
+ * outline is the frame on the pages.
  * @param {boolean} [scroll] - true to scroll the pages to it when it is out of sight.
  * @param {boolean} [always] - true to frame it also when the code has no focus.
  * @returns {void}
  */
 export function showCodeElement(scroll = true, always = false) {
-    if (state.markedElement) state.markedElement.classList.remove('source');
-    state.markedElement = null;
+    hideCodeElement();
     const list = state.sourceElements;
-    if (!list.length || (document.activeElement !== ui.ta && !always)) return;
+    if (!list.length || isPictureSelected() || (document.activeElement !== ui.ta && !always)) return;
     const index = findLastAtOrBefore(list, ui.ta.selectionStart);
     if (index < 0) return;
     const element = list[index][1];
     element.classList.add('source');
     state.markedElement = element;
     if (scroll) showElementInView(element);
+}
+
+/**
+ * Removes the frame of the code's place from the pages.
+ * @returns {void}
+ */
+export function hideCodeElement() {
+    if (state.markedElement) state.markedElement.classList.remove('source');
+    state.markedElement = null;
 }
 
 /**

@@ -5,13 +5,13 @@
  * each one is an undo step.
  */
 
-import { store } from './files.js?v=12';
+import { store } from './files.js?v=13';
 import { state, ui, areas } from './state.js?v=2';
-import { setCode } from './history.js?v=11';
-import { getLineIndex, getLineStartPlace, showCodePosition } from './code-view.js?v=11';
-import { showCodeElement } from './preview.js?v=11';
-import { openDocument, openNewDocument, createBlankDocument } from './documents.js?v=11';
-import { getCodeResult } from './preview-views.js?v=4';
+import { setCode } from './history.js?v=12';
+import { getLineIndex, getLineStartPlace, showCodePosition } from './code-view.js?v=12';
+import { showCodeElement } from './preview.js?v=12';
+import { openDocument, openNewDocument, createBlankDocument } from './documents.js?v=12';
+import { getCodeResult } from './preview-views.js?v=5';
 
 const AI_DOCUMENT_NAME = 'AI document';
 const END_DOCUMENT = '\\end{document}';

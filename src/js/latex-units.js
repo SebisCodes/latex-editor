@@ -26,15 +26,7 @@ export const DOUBLE_SPACING = 1.667;
 const BASELINE_SKIP_EM = 1.2;
 const PARINDENT_EM = 1.5;
 
-/** Characters that HTML text and attribute values must not hold as they are. */
-const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-
-/**
- * Returns a text with &, <, > and " written as HTML entities.
- * @param {*} text - the text (anything else is turned into text first).
- * @returns {string} the text safe for HTML content and attribute values.
- */
-export const escapeHtml = text => String(text).replace(/[&<>"]/g, character => HTML_ENTITIES[character]);
+export { escapeHtml } from './highlight-spans.js?v=1';
 
 /** Paper sizes by option name, width and height in millimeters. */
 export const PAPERS = {

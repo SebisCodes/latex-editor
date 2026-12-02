@@ -7,7 +7,7 @@
  * its rows and column specification; splitting it further would scatter one topic.
  */
 
-import { getModelColor, getColorValue } from './latex-units.js?v=3';
+import { getModelColor, getColorValue } from './latex-units.js?v=4';
 import { createScanner, getPosition, findClosingBrace, splitTopLevel } from './latex-scan.js?v=4';
 import { findTemplateTagAt, hasOnlySectionTags } from './template-tags.js?v=2';
 

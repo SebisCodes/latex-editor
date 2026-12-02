@@ -5,7 +5,7 @@
  * changes.
  */
 
-import { PAPERS } from './latex.js?v=19';
+import { PAPERS } from './latex.js?v=20';
 
 const BEGIN_DOCUMENT = '\\begin{document}';
 /** A pattern that never matches: the line is always added. */

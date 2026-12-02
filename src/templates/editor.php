@@ -30,10 +30,10 @@
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/style.css?v=43">
 <link rel="stylesheet" href="/css/page.css?v=9">
-<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=0.16.22">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=0.19.1">
 <script src="/js/lang-menu.js?v=1" defer></script>
 <script src="/js/theme.js?v=9" data-editor-page></script>
-<script src="/vendor/katex/katex.min.js?v=0.16.22" defer></script>
+<script src="/vendor/katex/katex.min.js?v=0.19.1" defer></script>
 <script type="application/ld+json"><?= get_json_ld('jsonld') ?></script>
 </head>
 <body>
@@ -351,6 +351,6 @@ addEventListener('message', e =&gt; {
 
 <?php include __DIR__ . '/footer.php'; ?>
 
-<script type="module" src="/js/app.js?v=71"></script>
+<script type="module" src="/js/app.js?v=72"></script>
 </body>
 </html>

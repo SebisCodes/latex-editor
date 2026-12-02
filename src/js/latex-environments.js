@@ -7,7 +7,7 @@
  * names, each entry with its doc comment; splitting it further would scatter one topic.
  */
 
-import { escapeHtml, getColorValue } from './latex-units.js?v=3';
+import { escapeHtml, getColorValue } from './latex-units.js?v=4';
 import { VERBATIM_ENVIRONMENTS } from './latex-names.js?v=3';
 import { createScanner, parseKeyValues } from './latex-scan.js?v=4';
 

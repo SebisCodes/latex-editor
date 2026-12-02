@@ -7,14 +7,14 @@
  * open one; a pasted picture becomes a picture of the document.
  */
 
-import { readAsDataUrl } from './assets.js?v=7';
+import { readAsDataUrl } from './assets.js?v=8';
 import { state, ui, DEFAULT_NAME, getElement, showToast } from './state.js?v=2';
-import { setCode } from './history.js?v=11';
-import { renderPreview } from './preview.js?v=11';
-import { openNewDocument } from './documents.js?v=11';
-import { addPicture } from './picture-files.js?v=11';
-import { renderInsertPanel } from './insert-panel.js?v=11';
-import { TYPING_FIELDS } from './keyboard.js?v=11';
+import { setCode } from './history.js?v=12';
+import { renderPreview } from './preview.js?v=12';
+import { openNewDocument } from './documents.js?v=12';
+import { addPicture } from './picture-files.js?v=12';
+import { renderInsertPanel } from './insert-panel.js?v=12';
+import { TYPING_FIELDS } from './keyboard.js?v=12';
 import { readZipEntries, readEntryData } from './zip-read.js?v=2';
 
 const MEGABYTE = 1024 * 1024;
@@ -24,8 +24,11 @@ const MAX_TEX_SIZE = 8 * MEGABYTE;
 const MAX_ZIP_SIZE = 100 * MEGABYTE;
 /** Entries of a ZIP that are left out: hidden files and the folders macOS adds. */
 const HIDDEN_ENTRY = /(^|\/)(\.|__MACOSX)/;
-/** The kinds of the pictures a ZIP may hold, by extension (PDF figures included: a ZIP from Export opens complete). */
-const PICTURE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf' };
+/**
+ * The kinds of the pictures a document keeps, by extension (PDF figures included: a ZIP from Export
+ * opens complete); a ZIP and a page's load bring these.
+ */
+export const PICTURE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf' };
 /** A pasted text that starts like a whole LaTeX document (comments before it allowed). */
 const WHOLE_DOCUMENT = /^\s*(%[^\n]*\n\s*)*\\documentclass\b/;
 let dragDepth = 0;

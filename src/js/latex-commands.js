@@ -7,7 +7,7 @@
  * names, each entry with its doc comment; splitting it further would scatter one topic.
  */
 
-import { escapeHtml, getModelColor } from './latex-units.js?v=3';
+import { escapeHtml, getModelColor } from './latex-units.js?v=4';
 import { getFootnoteSymbol, getEndPosition } from './latex-scan.js?v=4';
 
 /** @type {Object<string, CommandHandler>} */

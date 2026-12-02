@@ -4,7 +4,7 @@
  * shown as plain text.
  */
 
-import { escapeHtml } from './latex-units.js?v=3';
+import { escapeHtml } from './latex-units.js?v=4';
 
 /** The keywords of each language, separated by spaces. */
 const LANGUAGE_KEYWORDS = {

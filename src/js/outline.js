@@ -4,11 +4,11 @@
  * screens the pages pane is shown).
  */
 
-import { escapeHtml } from './latex.js?v=19';
+import { escapeHtml } from './latex.js?v=20';
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
-import { showCodePosition } from './code-view.js?v=11';
-import { updatePageLabel } from './zoom.js?v=11';
-import { showPane } from './layout.js?v=11';
+import { showCodePosition } from './code-view.js?v=12';
+import { updatePageLabel } from './zoom.js?v=12';
+import { showPane } from './layout.js?v=12';
 
 /** Pixels above a heading when the pages scroll to it. */
 const HEADING_TOP_MARGIN = 20;

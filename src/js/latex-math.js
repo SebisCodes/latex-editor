@@ -3,7 +3,7 @@
  * gather …) go to KaTeX, with equation numbers as \tag and \label inside math naming that number.
  */
 
-import { escapeHtml } from './latex-units.js?v=3';
+import { escapeHtml } from './latex-units.js?v=4';
 import { getPosition, getEndPosition, splitTopLevel } from './latex-scan.js?v=4';
 import { escapeTemplateTagsAsKatexText } from './template-tags.js?v=2';
 import { buildMathProblem } from './latex-math-problems.js?v=1';

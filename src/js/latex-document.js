@@ -8,7 +8,7 @@
  */
 
 import { hasTemplatePlaceholder, buildTemplatePicture } from './template-tags.js?v=2';
-import { POINT_PX, MILLIMETER_PX, DEFAULT_TEXT_WIDTH_PT, PAPERS, SIZE_NAMES, SIZE_POINTS, TEXT_WIDTH_PT, getCssLength, getColorValue } from './latex-units.js?v=3';
+import { POINT_PX, MILLIMETER_PX, DEFAULT_TEXT_WIDTH_PT, PAPERS, SIZE_NAMES, SIZE_POINTS, TEXT_WIDTH_PT, getCssLength, getColorValue } from './latex-units.js?v=4';
 import { parseKeyValues } from './latex-scan.js?v=4';
 
 /** At most this many problems are kept per pass. */

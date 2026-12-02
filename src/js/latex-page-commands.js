@@ -6,7 +6,7 @@
  * names, each entry with its doc comment; splitting it further would scatter one topic.
  */
 
-import { escapeHtml, getCssLength, ONE_HALF_SPACING, DOUBLE_SPACING } from './latex-units.js?v=3';
+import { escapeHtml, getCssLength, ONE_HALF_SPACING, DOUBLE_SPACING } from './latex-units.js?v=4';
 import { parseKeyValues, formatRoman, formatAlph } from './latex-scan.js?v=4';
 
 /** The siunitx unit and prefix commands and their symbols. */

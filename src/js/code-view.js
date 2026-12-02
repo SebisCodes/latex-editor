@@ -8,12 +8,12 @@
  * cursor is framed while the code has the focus.
  */
 
-import { escapeHtml } from './latex.js?v=19';
-import { highlight } from './latex-highlight.js?v=5';
+import { escapeHtml } from './latex.js?v=20';
+import { highlightLatex } from './latex-highlight.js?v=6';
 import { state, ui, areas, NARROW_SCREEN, LINE_HEIGHT, getProblems } from './state.js?v=2';
-import { updateHistoryButtons, addHistoryStep } from './history.js?v=11';
-import { startPreviewTimer, showCodeElement, RENDER_DELAY } from './preview.js?v=11';
-import { startSaveTimer } from './storage.js?v=11';
+import { updateHistoryButtons, addHistoryStep } from './history.js?v=12';
+import { startPreviewTimer, showCodeElement, hideCodeElement, RENDER_DELAY } from './preview.js?v=12';
+import { startSaveTimer } from './storage.js?v=12';
 import { buildMarksHtml } from './problem-marks.js?v=1';
 
 /** Code longer than this is shown without highlighting. */
@@ -43,7 +43,7 @@ let characterWidth = 0;
  */
 export function renderCode() {
     const code = state.code;
-    ui.hl.innerHTML = code.length < MAX_HIGHLIGHT_LENGTH ? highlight(code) + '\n' : escapeHtml(code) + '\n';
+    ui.hl.innerHTML = code.length < MAX_HIGHLIGHT_LENGTH ? highlightLatex(code) + '\n' : escapeHtml(code) + '\n';
     renderProblemMarks();
     const lines = code.split('\n').length;
     areas.lineWrap.update(code);
@@ -188,8 +188,5 @@ export function startCodeView() {
     ui.ta.addEventListener('scroll', moveCodeLayers);
     ui.ta.addEventListener('click', () => showCodeElement());
     ui.ta.addEventListener('keyup', event => { if (/Arrow|Home|End|Page/.test(event.key)) showCodeElement(); });
-    ui.ta.addEventListener('blur', () => {
-        if (state.markedElement) state.markedElement.classList.remove('source');
-        state.markedElement = null;
-    });
+    ui.ta.addEventListener('blur', hideCodeElement);
 }

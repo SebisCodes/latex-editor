@@ -9,7 +9,7 @@
  *      read with its arguments and reported once.
  */
 
-import { MILLIMETER_PX, PAPERS, ONE_HALF_SPACING, DOUBLE_SPACING } from './latex-units.js?v=3';
+import { MILLIMETER_PX, PAPERS, ONE_HALF_SPACING, DOUBLE_SPACING } from './latex-units.js?v=4';
 import { KNOWN_PACKAGES, NOT_SHOWN_PACKAGES } from './latex-names.js?v=3';
 import { findEnvironmentEnd } from './latex-scan.js?v=4';
 import { Flow } from './latex-flow.js?v=4';

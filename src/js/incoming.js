@@ -12,16 +12,16 @@
  * replaced. A document a page hands over is kept in memory only, never stored.
  */
 
-import { store } from './files.js?v=12';
-import { assets } from './assets.js?v=7';
-import { VIEWER } from './sync.js?v=26';
+import { store } from './files.js?v=13';
+import { assets } from './assets.js?v=8';
+import { VIEWER } from './sync.js?v=27';
 import { state, ui, showToast } from './state.js?v=2';
-import { setCode } from './history.js?v=11';
-import { renderPreview } from './preview.js?v=11';
-import { openDocument, openNewDocument, createBlankDocument } from './documents.js?v=11';
-import { renderInsertPanel } from './insert-panel.js?v=11';
-import { renderPicturesTab } from './pictures-tab.js?v=11';
-import { stopTextEdit } from './text-edit.js?v=11';
+import { setCode } from './history.js?v=12';
+import { renderPreview } from './preview.js?v=12';
+import { openDocument, openNewDocument, createBlankDocument } from './documents.js?v=12';
+import { renderInsertPanel } from './insert-panel.js?v=12';
+import { renderPicturesTab } from './pictures-tab.js?v=12';
+import { stopTextEdit } from './text-edit.js?v=12';
 
 const AI_DOCUMENT_NAME = 'AI document';
 const END_DOCUMENT = '\\end{document}';
@@ -130,17 +130,19 @@ function addExternalDocument(name, content, pictures, page, temp) {
 }
 
 /**
- * Adds files the page sends to its document (sync.js's addAssets): stored with that document,
- * also while another one is open, its code as it is. While it is open, a text edit in the preview
- * goes into the code first, then the pictures panel, the insert panel and the preview show them.
+ * Adds files the page sends to its document and removes files by name (sync.js's mergeAssets):
+ * stored with that document, also while another one is open, its code as it is. While it is open, a
+ * text edit in the preview goes into the code first, then the pictures panel, the insert panel and
+ * the preview show the pictures.
  * @param {string} id - the id of the page's document.
- * @param {Object<string, string>} files - the files by name, as data URIs.
+ * @param {Object<string, string>} added - the files to add by name, as data URIs.
+ * @param {string[]} removed - the names of the files to remove.
  * @returns {Promise<boolean>} true when the files are stored; false when the document is gone or is the user's own.
  */
-export async function addPageAssets(id, files) {
+export async function mergePageAssets(id, added, removed) {
     const entry = store.getEntry(id);
     if (!entry || !entry.page || !store.isInMemory(id)) return false;
-    const all = await assets.merge(id, files);
+    const all = await assets.merge(id, added, removed);
     if (state.fileId !== id) return true;
     stopTextEdit(true);
     state.assets = all;

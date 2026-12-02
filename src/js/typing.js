@@ -6,9 +6,9 @@
  */
 
 import { state, ui } from './state.js?v=2';
-import { undo, redo } from './history.js?v=11';
-import { showCodeElement } from './preview.js?v=11';
-import { setCodeRange, addCommandAroundSelection } from './code-insert.js?v=11';
+import { undo, redo } from './history.js?v=12';
+import { showCodeElement } from './preview.js?v=12';
+import { setCodeRange, addCommandAroundSelection } from './code-insert.js?v=12';
 
 /** The indent one Tab adds. */
 const INDENT = '  ';

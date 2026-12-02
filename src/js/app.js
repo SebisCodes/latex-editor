@@ -20,46 +20,47 @@
  *   6. offer the test hook window.latexEditor.
  */
 
-import { createI18n } from './i18n.js?v=32';
+import { createI18n } from './i18n.js?v=33';
 import { createWrap } from './wrap.js?v=5';
 import { createAiStatus } from './aistatus.js?v=9';
-import { createSync, VIEWER } from './sync.js?v=26';
+import { createSync, VIEWER } from './sync.js?v=27';
 import './export-menu.js?v=6';
-import { startConvert } from './convert-to.js?v=16';
+import { startConvert } from './convert-to.js?v=17';
 import { START } from './samples.js?v=3';
-import { store } from './files.js?v=12';
-import { assets } from './assets.js?v=7';
+import { store } from './files.js?v=13';
+import { assets } from './assets.js?v=8';
 import { createAi } from './ai.js?v=17';
 import { createMcp } from './mcp.js?v=6';
 import { formatLatex } from './latex-tidy.js?v=3';
-import { drawPageCanvas } from './page-export.js?v=8';
+import { drawPageCanvas } from './page-export.js?v=9';
 import { state, ui, areas, PREFIX, getElement, showToast } from './state.js?v=2';
-import { getSettings, startStorageSync } from './storage.js?v=11';
-import { renderCode, moveCodeLayers, showCodePosition, startCursorLine, startCodeView } from './code-view.js?v=11';
-import { setCode, addHistoryStep, undo, redo } from './history.js?v=11';
-import { renderPreview, startPreview, startFontsWatch, getExportPages } from './preview.js?v=11';
-import { setZoom, showPage, startZoom } from './zoom.js?v=11';
-import { startPageClicks, startTextEditing } from './text-edit.js?v=11';
-import { startPictureMoving, startPictureRemoving } from './picture-move.js?v=11';
-import { startProblems } from './problems.js?v=11';
-import { startTyping } from './typing.js?v=11';
-import { renderInsertPanel, startToolbarSnippets, startInsertPanel } from './insert-panel.js?v=11';
-import { startPicturesTab } from './pictures-tab.js?v=11';
-import { startSettingsPanel } from './settings-panel.js?v=11';
-import { startOutline } from './outline.js?v=11';
-import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=11';
-import { showFilePicker, startFileImport } from './file-import.js?v=11';
-import { startKeyboard } from './keyboard.js?v=11';
-import { showSplit, startLayout, startDialogs } from './layout.js?v=11';
-import { startExportDialog } from './export-dialog.js?v=11';
-import { startTemplateControls, updateTemplateView } from './template-panel.js?v=7';
+import { getSettings, startStorageSync } from './storage.js?v=12';
+import { renderCode, moveCodeLayers, showCodePosition, startCursorLine, startCodeView } from './code-view.js?v=12';
+import { setCode, addHistoryStep, undo, redo } from './history.js?v=12';
+import { renderPreview, startPreview, startFontsWatch, getExportPages } from './preview.js?v=12';
+import { setZoom, showPage, startZoom } from './zoom.js?v=12';
+import { startPageClicks, startTextEditing } from './text-edit.js?v=12';
+import { startPictureMoving, startPictureRemoving } from './picture-move.js?v=12';
+import { startProblems } from './problems.js?v=12';
+import { startTyping } from './typing.js?v=12';
+import { renderInsertPanel, startToolbarSnippets, startInsertPanel } from './insert-panel.js?v=12';
+import { startPicturesTab } from './pictures-tab.js?v=12';
+import { startSettingsPanel } from './settings-panel.js?v=12';
+import { startOutline } from './outline.js?v=12';
+import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=12';
+import { showFilePicker, startFileImport, PICTURE_TYPES } from './file-import.js?v=12';
+import { startKeyboard } from './keyboard.js?v=12';
+import { showSplit, startLayout, startDialogs } from './layout.js?v=12';
+import { startSidePanel } from './side-panel.js?v=1';
+import { startExportDialog } from './export-dialog.js?v=12';
+import { startTemplateControls, updateTemplateView } from './template-panel.js?v=8';
 import { createTemplateExamples } from './template-examples.js?v=2';
-import { createPicturePdf, runPrint } from './export.js?v=11';
-import { getPlainText } from './latex.js?v=19';
-import { receiveDocument, importExternalDocument, addPageAssets } from './incoming.js?v=11';
+import { createPicturePdf, runPrint } from './export.js?v=12';
+import { getPlainText } from './latex.js?v=20';
+import { receiveDocument, importExternalDocument, mergePageAssets } from './incoming.js?v=12';
 import {
     getPromptState, getProblemList, getSectionList, getFileList, openFileByName, createFile, addLatex, updateText, showLine,
-} from './agent-api.js?v=11';
+} from './agent-api.js?v=12';
 
 /** The fonts of the pages, loaded before the first pages are laid out. */
 const PAGE_FONTS = ['400 16px "LM Roman"', '700 16px "LM Roman"', 'italic 400 16px "LM Roman"', '400 16px "LM Mono"', '400 16px "LM Sans"', '700 16px "LM Sans"'];
@@ -129,6 +130,7 @@ function connectAreas() {
     startFileImport();
     startKeyboard();
     startLayout();
+    startSidePanel({ prefix: PREFIX });
     startExportDialog();
     startDialogs();
     startTemplateControls();
@@ -278,7 +280,8 @@ function createSyncEditor() {
         tidy: code => formatLatex(code),
         current: () => ({ id: state.fileId, name: state.name, content: state.code, assets: state.assets }),
         load: importExternalDocument,
-        addAssets: addPageAssets,
+        mergeAssets: mergePageAssets,
+        fileTypes: PICTURE_TYPES,
         toast: showToast,
         hookFor: id => store.getEntry(id)?.hook || null,
         setHookFor: (id, hook) => { try { store.setEntryFields(id, { hook }); } catch (e) { showToast('The browser storage is full'); } },

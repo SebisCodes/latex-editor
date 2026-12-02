@@ -16,7 +16,7 @@ const cases = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 globalThis.window = { katex: createRequire(import.meta.url)(join(scriptFolder, '..', 'vendor', 'katex', 'katex.min.js')) };
 
 const { render } = await importModule('latex.js');
-const { highlight } = await importModule('latex-highlight.js');
+const { highlightLatex } = await importModule('latex-highlight.js');
 const { formatLatex } = await importModule('latex-tidy.js');
 const template = await importModule('template-tags.js');
 const { buildLatexView, convertRenderResult } = await importModule('latex-examples.js');
@@ -66,7 +66,7 @@ async function buildCaseResult(testCase) {
         problems: rendered.problems,
         meta: rendered.meta,
         html: rendered.blocks.map(block => block.html).join('\n'),
-        highlighted: highlight(testCase.code),
+        highlighted: highlightLatex(testCase.code),
         tidied,
         tidiedTwice: formatLatex(tidied),
         tags: syntax ? template.getTemplateTags(testCase.code, syntax).map(tag => testCase.code.slice(tag.start, tag.end)) : [],

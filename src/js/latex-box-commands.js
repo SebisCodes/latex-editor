@@ -6,7 +6,7 @@
  * names, each entry with its doc comment; splitting it further would scatter one topic.
  */
 
-import { escapeHtml } from './latex-units.js?v=3';
+import { escapeHtml } from './latex-units.js?v=4';
 import { createScanner } from './latex-scan.js?v=4';
 import { handleSkippedCommand } from './latex-skipped-commands.js?v=2';
 

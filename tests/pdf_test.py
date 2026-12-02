@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as d:
     time.sleep(0.8)
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True)
+            browser = pw.chromium.launch(channel='chrome', headless=True)
             page = browser.new_page(viewport={'width': 1360, 'height': 860})
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))

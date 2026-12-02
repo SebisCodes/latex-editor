@@ -12,11 +12,11 @@
  */
 
 import { state, ui, NARROW_SCREEN, showToast } from './state.js?v=2';
-import { setCode, addTypingStep } from './history.js?v=11';
-import { showCodePosition } from './code-view.js?v=11';
-import { showCodeElement } from './preview.js?v=11';
-import { showPane } from './layout.js?v=11';
-import { handlePictureClick } from './picture-remove.js?v=1';
+import { setCode, addTypingStep } from './history.js?v=12';
+import { showCodePosition } from './code-view.js?v=12';
+import { showCodeElement } from './preview.js?v=12';
+import { showPane } from './layout.js?v=12';
+import { handlePictureClick } from './picture-remove.js?v=2';
 import { getRangeAtPoint, getCaretOffset, findRunAt } from './preview-caret.js?v=2';
 import { formatAsTex, isRunInCode, formatBreaks, getBreakRefusal, isInHeading, formatAfterHeading } from './text-breaks.js?v=2';
 

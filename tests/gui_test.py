@@ -49,7 +49,7 @@ def read(name):
 
 
 def open_side_panel(page):
-    """Opens the side panel's column when it is closed (it is closed at the start).
+    """Opens the side panel's column when it is closed (closed on the first visit, then the remembered choice).
 
     Args:
         page (Page): the editor's page or frame.
@@ -358,6 +358,7 @@ with sync_playwright() as pw:
         check_that(x and box['x'] < x['x'] and x['x'] + x['width'] <= box['x'] + box['width'] and box['y'] <= x['y'] < box['y'] + 10, tag + 'the X stands at the top right corner inside the picture')
         layout_after = rpage.evaluate('() => { const d = document.querySelector("#pages").getBoundingClientRect(); return [...document.querySelectorAll("#pages .t, #pages .example-picture")].map(e => { const r = e.getBoundingClientRect(); return [r.x - d.x, r.y - d.y, r.width, r.height].join(); }).join(";") + document.querySelector("#scroller").scrollHeight; }')
         check_that(layout_before == layout_after, tag + 'the X and the outline move nothing on the pages')
+        check_that(rpage.locator('#pages .source').count() == 0, tag + "the outline is the one frame: no frame of the code's place while the picture is selected")
         check_that(rpage.locator('.picture-remove').get_attribute('title') == ('Bild entfernen' if width == 390 else 'Remove picture'), tag + 'the X is named in the language of the page')
         check_that(rpage.locator('#code').is_visible() != (width < 860), tag + 'the click leads to the code (on a phone the pages stay)')
         rpage.keyboard.press('Delete')

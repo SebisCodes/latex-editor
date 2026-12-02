@@ -3,9 +3,9 @@
  * minipages, the title block, the table of contents and the bibliography.
  */
 
-import { escapeHtml } from './latex-units.js?v=3';
+import { escapeHtml } from './latex-units.js?v=4';
 import { createScanner, getPosition, getEndPosition, splitTopLevel, getItemLength, getBibitemLength, parseKeyValues, formatRoman, formatAlph } from './latex-scan.js?v=4';
-import { highlightListing } from './latex-listing.js?v=3';
+import { highlightListing } from './latex-listing.js?v=4';
 import { findTemplateTagAt } from './template-tags.js?v=2';
 
 /** The first character of a line that holds a command or a group, not text. */

@@ -13,14 +13,14 @@
  */
 
 import { state, ui, NARROW_SCREEN, showToast, getNumberInRange } from './state.js?v=2';
-import { setCode, addTypingStep } from './history.js?v=11';
-import { showCodePosition } from './code-view.js?v=11';
-import { showCodeElement } from './preview.js?v=11';
-import { showPane } from './layout.js?v=11';
-import { VIEWER } from './sync.js?v=26';
+import { setCode, addTypingStep } from './history.js?v=12';
+import { showCodePosition } from './code-view.js?v=12';
+import { hideCodeElement } from './preview.js?v=12';
+import { showPane } from './layout.js?v=12';
+import { VIEWER } from './sync.js?v=27';
 import { PICTURES, findPictureCode, findGraphicCode, isAloneInCell, getMovedCode, getBesideCode, getRemovedCode } from './picture-code.js?v=3';
 import { getDropTarget } from './picture-drop.js?v=3';
-import { startPictureRemover } from './picture-remove.js?v=1';
+import { startPictureRemover } from './picture-remove.js?v=2';
 
 /** How long a finger rests on a picture before the drag starts, in milliseconds. */
 const LONG_PRESS = 400;
@@ -206,7 +206,8 @@ function findClickedPicture(target) {
 }
 
 /**
- * Leads the code to a picture's place, with the focus kept on the pages.
+ * Leads the code to a picture's place, with the focus kept on the pages; the picture's outline is
+ * the one frame on the pages while it is selected.
  * @param {Element} picture - the picture.
  * @param {boolean} openCode - true to show the code on a narrow screen.
  * @returns {void}
@@ -214,7 +215,7 @@ function findClickedPicture(target) {
 function showPictureCode(picture, openCode) {
     if (openCode) showPane('code');
     showCodePosition(+picture.dataset.p, false);
-    showCodeElement(false, true);
+    hideCodeElement();
 }
 
 /**
